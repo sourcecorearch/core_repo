@@ -1,3 +1,4 @@
 nvidia-580xx-utils-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 nvidia-470xx-utils-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 brave-origin-bin-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
+zen-browser-bin-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
