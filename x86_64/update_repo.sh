@@ -3,6 +3,10 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
+# --- CONFIGURACIÓN GPG ---
+GPG_KEY="92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD"
+# -------------------------
+
 DB=core_repo.db.tar.gz
 FILES=core_repo.files.tar.gz
 
@@ -14,7 +18,7 @@ case "${1:-}" in
 esac
 
 is_lfs_pointer() {
-  head -c 200 -- "$1" 2>/dev/null | grep -aq '^version https://git-lfs.github.com/spec/v1'
+  head -c 200 -- "$1" 2>/dev/null | grep -aq '^version https://github.com'
 }
 
 shopt -s nullglob
@@ -53,18 +57,26 @@ for pkg in "${packages[@]}"; do
   fi
 done
 
+echo "✍️  Verificando y generando firmas GPG de paquetes..."
+for pkg in "${packages[@]}"; do
+  if [[ ! -f "${pkg}.sig" ]]; then
+    echo "   + Firmando: $pkg"
+    gpg --detach-sign --use-agent --no-armor -u "$GPG_KEY" "$pkg"
+  fi
+done
+
 tmpdir=$(mktemp -d "$PWD/.repo-tmp.XXXXXX")
 trap 'rm -rf -- "$tmpdir"' EXIT
 
-# Partimos de la DB actual para conservar las entradas de paquetes LFS.
 if [[ -f $DB ]]; then
   cp -- "$DB" "$tmpdir/$DB"
+  [[ -f "${DB}.sig" ]] && cp -- "${DB}.sig" "$tmpdir/${DB}.sig"
 fi
 if [[ -f $FILES ]]; then
   cp -- "$FILES" "$tmpdir/$FILES"
+  [[ -f "${FILES}.sig" ]] && cp -- "${FILES}.sig" "$tmpdir/${FILES}.sig"
 fi
 
-# Quitar entradas que apunten a archivos que ya no existen.
 if [[ -f $tmpdir/$DB ]]; then
   mkdir -p "$tmpdir/prune"
   bsdtar -xf "$tmpdir/$DB" -C "$tmpdir/prune"
@@ -75,27 +87,32 @@ if [[ -f $tmpdir/$DB ]]; then
     if [[ ! -f $filename ]]; then
       pkgname=$(awk '/^%NAME%$/{getline; print; exit}' "$desc")
       echo "🧹 Quitando entrada obsoleta: $pkgname ($filename)"
-      repo-remove "$tmpdir/$DB" "$pkgname"
+      repo-remove -s -k "$GPG_KEY" "$tmpdir/$DB" "$pkgname"
+      rm -f -- "${filename}.sig"
     fi
   done
 fi
 
-echo "📦 Running repo-add..."
-repo-add -R "$tmpdir/$DB" "${packages[@]}"
+echo "📦 Running repo-add (con firma GPG)..."
+repo-add -R -s -k "$GPG_KEY" "$tmpdir/$DB" "${packages[@]}"
 
-# Verificación antes de publicar nada.
 [[ -s $tmpdir/$DB ]] || { echo "ERROR: la nueva DB está vacía." >&2; exit 1; }
 [[ -s $tmpdir/$FILES ]] || { echo "ERROR: la nueva base de archivos está vacía." >&2; exit 1; }
+[[ -s $tmpdir/${DB}.sig ]] || { echo "ERROR: falta la firma de la nueva DB." >&2; exit 1; }
 bsdtar -tf "$tmpdir/$DB" >/dev/null
 
-echo "🔁 Reemplazando base de datos..."
+echo "🔁 Reemplazando base de datos y firmas..."
 mv -f -- "$tmpdir/$DB" "$DB"
+mv -f -- "$tmpdir/${DB}.sig" "${DB}.sig"
 mv -f -- "$tmpdir/$FILES" "$FILES"
+mv -f -- "$tmpdir/${FILES}.sig" "${FILES}.sig"
 
-rm -f -- core_repo.db core_repo.files
+rm -f -- core_repo.db core_repo.db.sig core_repo.files core_repo.files.sig
 cp -- "$DB" core_repo.db
+cp -- "${DB}.sig" core_repo.db.sig
 cp -- "$FILES" core_repo.files
+cp -- "${FILES}.sig" core_repo.files.sig
 
 echo "#####"
-echo "Repo Update!!"
+echo "Repo Update & Signed!!"
 echo "#####"
