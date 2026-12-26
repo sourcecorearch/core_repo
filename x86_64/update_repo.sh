@@ -1,10 +1,12 @@
 #!/bin/bash
+# Firma los paquetes en lote y actualiza la base de datos de core_repo.
+# Uso: ./update_repo.sh [--strict]
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 # --- CONFIGURACIÓN GPG ---
-GPG_KEY="92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD"
+GPG_KEY="${GPG_KEY:-92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD}"
 # -------------------------
 
 DB=core_repo.db.tar.gz
@@ -18,7 +20,14 @@ case "${1:-}" in
 esac
 
 is_lfs_pointer() {
-  head -c 200 -- "$1" 2>/dev/null | grep -aq '^version https://github.com'
+  head -c 200 -- "$1" 2>/dev/null | grep -aq '^version https://git-lfs.github.com/spec/v1'
+}
+
+# ¿El paquete ya tiene una firma válida hecha con GPG_KEY?
+has_valid_sig() {
+  [[ -f $1.sig ]] || return 1
+  gpg --status-fd 1 --verify "$1.sig" "$1" 2>/dev/null |
+    awk -v k="$GPG_KEY" '$2 == "VALIDSIG" && ($3 == k || $NF == k) {ok=1} END {exit !ok}'
 }
 
 shopt -s nullglob
@@ -58,25 +67,27 @@ for pkg in "${packages[@]}"; do
 done
 
 echo "✍️  Verificando y generando firmas GPG de paquetes..."
+signed=0
 for pkg in "${packages[@]}"; do
-  if [[ ! -f "${pkg}.sig" ]]; then
+  if ! has_valid_sig "$pkg"; then
     echo "   + Firmando: $pkg"
-    gpg --detach-sign --use-agent --no-armor -u "$GPG_KEY" "$pkg"
+    gpg --yes --local-user "$GPG_KEY" --output "$pkg.sig" --detach-sign "$pkg"
+    signed=$((signed + 1))
   fi
 done
+echo "   Firmas nuevas: $signed de ${#packages[@]} paquetes."
 
 tmpdir=$(mktemp -d "$PWD/.repo-tmp.XXXXXX")
 trap 'rm -rf -- "$tmpdir"' EXIT
 
-if [[ -f $DB ]]; then
-  cp -- "$DB" "$tmpdir/$DB"
-  [[ -f "${DB}.sig" ]] && cp -- "${DB}.sig" "$tmpdir/${DB}.sig"
-fi
-if [[ -f $FILES ]]; then
-  cp -- "$FILES" "$tmpdir/$FILES"
-  [[ -f "${FILES}.sig" ]] && cp -- "${FILES}.sig" "$tmpdir/${FILES}.sig"
-fi
+# Partimos de la DB actual para conservar las entradas de paquetes LFS.
+for f in "$DB" "$DB.sig" "$FILES" "$FILES.sig"; do
+  if [[ -f $f ]]; then
+    cp -- "$f" "$tmpdir/$f"
+  fi
+done
 
+# Quitar entradas que apunten a archivos que ya no existen.
 if [[ -f $tmpdir/$DB ]]; then
   mkdir -p "$tmpdir/prune"
   bsdtar -xf "$tmpdir/$DB" -C "$tmpdir/prune"
@@ -88,30 +99,40 @@ if [[ -f $tmpdir/$DB ]]; then
       pkgname=$(awk '/^%NAME%$/{getline; print; exit}' "$desc")
       echo "🧹 Quitando entrada obsoleta: $pkgname ($filename)"
       repo-remove -s -k "$GPG_KEY" "$tmpdir/$DB" "$pkgname"
-      rm -f -- "${filename}.sig"
     fi
   done
 fi
 
-echo "📦 Running repo-add (con firma GPG)..."
-repo-add -R -s -k "$GPG_KEY" "$tmpdir/$DB" "${packages[@]}"
+# pacman >= 6.1 solo guarda las firmas en la DB con --include-sigs
+add_opts=(-R --include-sigs -s -k "$GPG_KEY")
+if repo-add --help 2>&1 | grep -q -- '--include-sigs'; then
+  add_opts+=(--include-sigs)
+fi
 
-[[ -s $tmpdir/$DB ]] || { echo "ERROR: la nueva DB está vacía." >&2; exit 1; }
-[[ -s $tmpdir/$FILES ]] || { echo "ERROR: la nueva base de archivos está vacía." >&2; exit 1; }
-[[ -s $tmpdir/${DB}.sig ]] || { echo "ERROR: falta la firma de la nueva DB." >&2; exit 1; }
+echo "📦 Running repo-add (con firma GPG)..."
+repo-add "${add_opts[@]}" "$tmpdir/$DB" "${packages[@]}"
+
+# Verificación antes de publicar nada.
+for f in "$DB" "$DB.sig" "$FILES" "$FILES.sig"; do
+  [[ -s $tmpdir/$f ]] || { echo "ERROR: falta $f o está vacío." >&2; exit 1; }
+done
 bsdtar -tf "$tmpdir/$DB" >/dev/null
 
 echo "🔁 Reemplazando base de datos y firmas..."
-mv -f -- "$tmpdir/$DB" "$DB"
-mv -f -- "$tmpdir/${DB}.sig" "${DB}.sig"
-mv -f -- "$tmpdir/$FILES" "$FILES"
-mv -f -- "$tmpdir/${FILES}.sig" "${FILES}.sig"
+for f in "$DB" "$DB.sig" "$FILES" "$FILES.sig"; do
+  mv -f -- "$tmpdir/$f" "$f"
+done
 
 rm -f -- core_repo.db core_repo.db.sig core_repo.files core_repo.files.sig
 cp -- "$DB" core_repo.db
-cp -- "${DB}.sig" core_repo.db.sig
+cp -- "$DB.sig" core_repo.db.sig
 cp -- "$FILES" core_repo.files
-cp -- "${FILES}.sig" core_repo.files.sig
+cp -- "$FILES.sig" core_repo.files.sig
+
+# Borrar firmas de paquetes que ya no están.
+for sig in *.pkg.tar.zst.sig; do
+  [[ -f ${sig%.sig} ]] || rm -f -- "$sig"
+done
 
 echo "#####"
 echo "Repo Update & Signed!!"
