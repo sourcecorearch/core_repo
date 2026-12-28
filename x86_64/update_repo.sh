@@ -104,7 +104,7 @@ if [[ -f $tmpdir/$DB ]]; then
 fi
 
 # pacman >= 6.1 solo guarda las firmas en la DB con --include-sigs
-add_opts=(-R --include-sigs -s -k "$GPG_KEY")
+add_opts=(--include-sigs -s -k "$GPG_KEY")
 if repo-add --help 2>&1 | grep -q -- '--include-sigs'; then
   add_opts+=(--include-sigs)
 fi
