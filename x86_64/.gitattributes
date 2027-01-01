@@ -1,7 +1,9 @@
+# Solo paquetes >100 MB permanecen en Git LFS (límite de blob de GitHub).
+# El resto se guarda como blob normal para poder publicarlos también en Pages/R2.
 nvidia-580xx-utils-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 nvidia-470xx-utils-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 brave-origin-bin-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 zen-browser-bin-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 vesktop-bin-1.7.2-1-x86_64.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
 firefox-esr-bin-153.9.0-1-x86_64.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
-core-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
+core-7.3.9-1-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text
