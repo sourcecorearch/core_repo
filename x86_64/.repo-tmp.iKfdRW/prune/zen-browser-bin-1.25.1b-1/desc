@@ -1,0 +1,65 @@
+%FILENAME%
+zen-browser-bin-1.25.1b-1-x86_64.pkg.tar.zst
+
+%NAME%
+zen-browser-bin
+
+%BASE%
+zen-browser-bin
+
+%VERSION%
+1.25.1b-1
+
+%DESC%
+Performance oriented Firefox-based web browser
+
+%CSIZE%
+152803470
+
+%ISIZE%
+431972391
+
+%SHA256SUM%
+235a38bc65e663065439e125d3d049fd780f038f097d0c9c0ebf2578b1a5fd1f
+
+%PGPSIG%
+iHUEABYKAB0WIQSSaW40gMWIqgT+99vXvw/13hNd3QUCay6ElwAKCRDXvw/13hNd3UMMAQD4slRjErILxFZgI5LEXcD8b1EA1Qp2m7+MT4VZgYvdvwD/Tf3LnKAgNlcr/JKll8ApBzTViWsiwzDp3dbgPY4uhws=
+
+%URL%
+https://github.com/zen-browser/desktop
+
+%LICENSE%
+MPL-2.0
+
+%ARCH%
+x86_64
+
+%BUILDDATE%
+1796763705
+
+%PACKAGER%
+Jose Dragic <corelinuxx@gmail.com>
+
+%CONFLICTS%
+zen-browser
+
+%PROVIDES%
+zen-browser=1.25.1b
+
+%DEPENDS%
+gtk3
+libxt
+mime-types
+dbus-glib
+nss
+ttf-font
+systemd
+ffmpeg4.4
+
+%OPTDEPENDS%
+networkmanager: Location detection via available WiFi networks
+libnotify: Notification integration
+pulse-native-provider: Audio support
+speech-dispatcher: Text-to-Speech
+hunspell-en_US: Spell checking, American English
+

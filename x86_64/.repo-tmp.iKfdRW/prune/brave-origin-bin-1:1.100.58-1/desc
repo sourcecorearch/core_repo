@@ -1,0 +1,61 @@
+%FILENAME%
+brave-origin-bin-1:1.100.58-1-x86_64.pkg.tar.zst
+
+%NAME%
+brave-origin-bin
+
+%BASE%
+brave-origin-bin
+
+%VERSION%
+1:1.100.58-1
+
+%DESC%
+The minimalist browser from the makers of Brave (binary release).
+
+%CSIZE%
+195587046
+
+%ISIZE%
+472901829
+
+%SHA256SUM%
+d227396c574b25feb5a83b35abd6740304869042bc3b63de1bab942628c068a4
+
+%PGPSIG%
+iHUEABYKAB0WIQSSaW40gMWIqgT+99vXvw/13hNd3QUCay6EiwAKCRDXvw/13hNd3T0/AQDuwCJCkAw478HMkiDZbGEucWYK5cwjF16kL1aiDbuWqgEA0caFZOlhNw77RicyF3fMK6+BZUNL1dm66XG7CTf8ywo=
+
+%URL%
+https://brave.com/origin/download
+
+%LICENSE%
+MPL2
+
+%ARCH%
+x86_64
+
+%BUILDDATE%
+1795023678
+
+%PACKAGER%
+Omarchy <pkgs@omarchy.org>
+
+%CONFLICTS%
+brave-origin
+
+%PROVIDES%
+brave-origin-bin
+brave-origin
+
+%DEPENDS%
+alsa-lib
+gtk3
+libxss
+nss
+ttf-font
+
+%OPTDEPENDS%
+cups: Printer support
+libgnome-keyring: Enable GNOME keyring support
+libnotify: Native notification support
+

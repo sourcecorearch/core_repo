@@ -1,6 +1,8 @@
 #!/bin/bash
-# Firma los paquetes en lote y actualiza la base de datos de core_repo.
+# Firma los paquetes en lote, actualiza la base de datos de core_repo y,
+# tras confirmación del usuario, hace commit y push.
 # Uso: ./update_repo.sh [--strict]
+# Alternar cuentas: gh auth switch -u sourcecorearch / gh auth switch -u archlatam
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
@@ -8,6 +10,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 # --- CONFIGURACIÓN GPG ---
 GPG_KEY="${GPG_KEY:-92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD}"
 # -------------------------
+GH_ACCOUNT="${GH_ACCOUNT:-sourcecorearch}"
 
 DB=core_repo.db.tar.gz
 FILES=core_repo.files.tar.gz
@@ -18,6 +21,38 @@ case "${1:-}" in
   --strict) STRICT=1 ;;
   *) echo "Uso: $0 [--strict]" >&2; exit 2 ;;
 esac
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+switch_gh_account() {
+  local want=$1 got
+  gh auth switch -u "$want"
+  got=$(gh api user --jq .login) || die "no se pudo validar la cuenta con 'gh api user'"
+  [[ $got == "$want" ]] || die "cuenta GitHub activa '$got' != '$want'"
+  echo "   Cuenta GitHub activa: $got"
+}
+
+commit_and_push() {
+  local root msg_default=$1 msg answer
+  root=$(git rev-parse --show-toplevel)
+  cd -- "$root"
+  git add -- x86_64
+  if git diff --cached --quiet; then
+    echo "   No hay cambios para commitear."
+    return 0
+  fi
+  git diff --cached --stat
+  read -r -p "Mensaje de commit [$msg_default]: " msg || true
+  msg=${msg:-$msg_default}
+  read -r -p "¿Crear commit y hacer push a origin/main? [s/N] " answer || true
+  if [[ $answer != [sS] ]]; then
+    echo "   Cancelado: cambios en el índice, sin commit ni push."
+    return 0
+  fi
+  git -c user.name="Jose Dragic" -c user.email="corelinuxx@gmail.com" commit -m "$msg"
+  switch_gh_account "$GH_ACCOUNT"
+  git push origin main
+}
 
 is_lfs_pointer() {
   head -c 200 -- "$1" 2>/dev/null | grep -aq '^version https://git-lfs.github.com/spec/v1'
@@ -137,3 +172,5 @@ done
 echo "#####"
 echo "Repo Update & Signed!!"
 echo "#####"
+
+commit_and_push "Actualizar base de datos de core_repo"

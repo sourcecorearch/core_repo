@@ -1,0 +1,67 @@
+%FILENAME%
+nvidia-580xx-utils-580.196.07-1-x86_64.pkg.tar.zst
+
+%NAME%
+nvidia-580xx-utils
+
+%BASE%
+nvidia-580xx-utils
+
+%VERSION%
+580.196.07-1
+
+%DESC%
+NVIDIA drivers utilities (580xx)
+
+%CSIZE%
+302221143
+
+%ISIZE%
+947277148
+
+%SHA256SUM%
+eac394d2ed6b915235480dff4c6f9d9a8b9a9a6e97ed531697a08cc38c3f8eec
+
+%PGPSIG%
+iHUEABYKAB0WIQSSaW40gMWIqgT+99vXvw/13hNd3QUCay6ElQAKCRDXvw/13hNd3f4wAQCjhuHNeBgaTA2oCwsMN4dmSTYoMN6fl+n+OHtrBCQpXAD/Z0HXamZtmkwxIbIpSm7iqc6suE5A+10NmbwBakJ4LAY=
+
+%URL%
+http://www.nvidia.com/
+
+%LICENSE%
+custom
+
+%ARCH%
+x86_64
+
+%BUILDDATE%
+1795709754
+
+%PACKAGER%
+Unknown Packager
+
+%REPLACES%
+nvidia-libgl
+
+%CONFLICTS%
+nvidia-libgl
+nvidia-utils
+
+%PROVIDES%
+vulkan-driver
+nvidia-utils
+opengl-driver
+nvidia-libgl
+
+%DEPENDS%
+libglvnd
+egl-wayland
+egl-wayland2
+egl-gbm
+egl-x11
+
+%OPTDEPENDS%
+nvidia-580xx-settings: configuration tool
+xorg-server: Xorg support
+xorg-server-devel: nvidia-xconfig
+

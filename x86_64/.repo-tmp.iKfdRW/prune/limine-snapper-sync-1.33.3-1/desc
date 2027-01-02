@@ -1,0 +1,66 @@
+%FILENAME%
+limine-snapper-sync-1.33.3-1-x86_64.pkg.tar.zst
+
+%NAME%
+limine-snapper-sync
+
+%BASE%
+limine-snapper-sync
+
+%VERSION%
+1.33.3-1
+
+%DESC%
+Integrates Limine boot entries with Snapper snapshots.
+
+%CSIZE%
+8206616
+
+%ISIZE%
+22288434
+
+%SHA256SUM%
+c0c59d528c3ced1fdb28fab565eb6f9a839cc7ae5752605fb2e74ad37cdbed1e
+
+%PGPSIG%
+iHUEABYKAB0WIQSSaW40gMWIqgT+99vXvw/13hNd3QUCay6EkgAKCRDXvw/13hNd3RtyAQDdH8jKcjFggxFTAIi+9wvKCdiy1spVLjIFWshTBxsMtAEAq1md2gwUtjGlZpV1A29lSlfuhIcT7eEG+BKo+tifWwg=
+
+%URL%
+https://gitlab.com/Zesko/limine-snapper-sync
+
+%LICENSE%
+GPL3
+
+%ARCH%
+x86_64
+
+%BUILDDATE%
+1798161551
+
+%PACKAGER%
+Jose Dragic <corelinuxx@gmail.com>
+
+%CONFLICTS%
+limine-snapper-cli
+limine-snapper-sync-git
+
+%DEPENDS%
+bash
+limine
+snapper
+btrfs-progs
+libnotify
+
+%OPTDEPENDS%
+limine-dracut-support: Automates kernel installation/removal and Limine boot entry management.
+limine-mkinitcpio-hook: Automates kernel installation/removal and Limine boot entry management.
+inotify-tools: Monitors when snapshots are created or deleted.
+rsync: Alternative method for restoring snapshots.
+b3sum: Fast Blake3 hash function to prevent duplication.
+xxhash: Fast hashing utility for deduplication with shorter hashes.
+
+%MAKEDEPENDS%
+git
+gradle
+gettext
+

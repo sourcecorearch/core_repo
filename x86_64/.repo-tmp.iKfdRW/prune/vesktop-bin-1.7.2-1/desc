@@ -1,0 +1,60 @@
+%FILENAME%
+vesktop-bin-1.7.2-1-x86_64.pkg.tar.zst
+
+%NAME%
+vesktop-bin
+
+%BASE%
+vesktop-bin
+
+%VERSION%
+1.7.2-1
+
+%DESC%
+A cross platform electron-based desktop app aiming to give you a snappier Discord experience with Vencord pre-installed.
+
+%CSIZE%
+120875730
+
+%ISIZE%
+290842502
+
+%SHA256SUM%
+5f9a659132e70b4a50879b3d9471da71e838dd5e12977ece55a6e34c99ba2428
+
+%PGPSIG%
+iHUEABYKAB0WIQSSaW40gMWIqgT+99vXvw/13hNd3QUCay6ElgAKCRDXvw/13hNd3Z6XAQDolUKToiL/uiSdqvLClxvXG9IQvwgpPbBUQw8BvmjpnAEAitlt3yB9/4m+CodB6TuF9OeImz/BWWn+dCZteawcPwg=
+
+%URL%
+https://vesktop.dev/
+
+%LICENSE%
+GPL-3.0-or-later
+
+%ARCH%
+x86_64
+
+%BUILDDATE%
+1796766371
+
+%PACKAGER%
+Jose Dragic <corelinuxx@gmail.com>
+
+%CONFLICTS%
+vesktop
+vencord-desktop
+
+%PROVIDES%
+vesktop=1.7.2
+vencord-desktop=1.7.2
+
+%DEPENDS%
+alsa-lib
+gtk3
+nss
+
+%OPTDEPENDS%
+speech-dispatcher: High-level device independent layer for speech synthesis interface
+libnotify: Notifications
+xdg-utils: Open links, files, etc
+
