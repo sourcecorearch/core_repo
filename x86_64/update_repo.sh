@@ -112,7 +112,7 @@ for pkg in "${packages[@]}"; do
 done
 echo "   Firmas nuevas: $signed de ${#packages[@]} paquetes."
 
-tmpdir=$(mktemp -d "$PWD/.repo-tmp.XXXXXX")
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/core-repo.XXXXXX")
 trap 'rm -rf -- "$tmpdir"' EXIT
 
 # Partimos de la DB actual para conservar las entradas de paquetes LFS.
